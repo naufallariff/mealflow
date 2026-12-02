@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "impeccable": {
+      "commit": "b5394650b94dbf5e6d03baa8765070bff6aa8d86",
+      "computedHash": "ace556dd361b08bae4a5e363bb83a91d51b0b258d9b278384a9382d85c1aa411",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

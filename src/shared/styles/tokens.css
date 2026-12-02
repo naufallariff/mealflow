@@ -1,0 +1,150 @@
+/* src/shared/styles/tokens.css — Soft Neo-Brutalism (Color Hunt #293462 · #1CD6CE · #FEDB39 · #D61C4E) */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Color Hunt Palette */
+  --brand-navy: #293462;
+  --brand-teal: #1cd6ce;
+  --brand-yellow: #fedb39;
+  --brand-crimson: #d61c4e;
+
+  /* Canvas & Soft Ambient Glow */
+  --bg-canvas: #f7f8fc;
+  --bg-dot: rgba(41, 52, 98, 0.08);
+  --bg-ambient-1: rgba(28, 214, 206, 0.11);
+  --bg-ambient-2: rgba(254, 219, 57, 0.12);
+
+  /* Surfaces (Anti Card-in-Card: 1 level elevasi + tinted sub-area) */
+  --glass-panel: #ffffff;
+  --glass-card: #ffffff;
+  --glass-card-sheen: none;
+  --glass-card-subtle: #eef1fa;
+  --bg-tinted: #eef1fa;
+  --glass-pill: #ffffff;
+  --glass-nav: rgba(255, 255, 255, 0.88);
+
+  /* Soft Borders & Floating Soft-Brutal Shadows */
+  --border-subtle: rgba(41, 52, 98, 0.09);
+  --border-strong: rgba(41, 52, 98, 0.18);
+  --specular-edge: 0 0 0 0 transparent;
+  --shadow-panel:
+    0 14px 36px -10px rgba(41, 52, 98, 0.12),
+    0 4px 12px -2px rgba(41, 52, 98, 0.05);
+  --shadow-card:
+    0 8px 22px -8px rgba(41, 52, 98, 0.10),
+    0 2px 6px -1px rgba(41, 52, 98, 0.04);
+  --shadow-float:
+    0 18px 40px -10px rgba(41, 52, 98, 0.16),
+    0 4px 0 0 rgba(41, 52, 98, 0.06);
+  --shadow-brutal:
+    0 10px 24px -6px rgba(41, 52, 98, 0.15),
+    3px 3px 0 0 rgba(41, 52, 98, 0.09);
+
+  /* Typography Ink */
+  --ink-primary: #293462;
+  --ink-secondary: #4c5887;
+  --ink-muted: #7681ab;
+
+  /* Brand & Semantic Accents */
+  --brand: #293462;
+  --brand-hover: #1e274d;
+  --brand-soft: rgba(28, 214, 206, 0.16);
+  --brand-border: rgba(28, 214, 206, 0.42);
+
+  /* Meal Period Tints */
+  --morning-fg: #9a6700;
+  --morning-bg: rgba(254, 219, 57, 0.18);
+  --morning-border: rgba(254, 219, 57, 0.45);
+
+  --afternoon-fg: #0b7a75;
+  --afternoon-bg: rgba(28, 214, 206, 0.14);
+  --afternoon-border: rgba(28, 214, 206, 0.36);
+
+  --evening-fg: #a9143c;
+  --evening-bg: rgba(214, 28, 78, 0.09);
+  --evening-border: rgba(214, 28, 78, 0.24);
+
+  /* Status Colors */
+  --success: #0d9f98;
+  --warning: #d99b00;
+  --danger: #d61c4e;
+
+  /* Motion Timing */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Color Hunt Palette (Dark Calibrated) */
+  --brand-navy: #293462;
+  --brand-teal: #24e5dc;
+  --brand-yellow: #fedb39;
+  --brand-crimson: #f23a6a;
+
+  /* Canvas & Ambient Glow */
+  --bg-canvas: #11172e;
+  --bg-dot: rgba(28, 214, 206, 0.09);
+  --bg-ambient-1: rgba(28, 214, 206, 0.10);
+  --bg-ambient-2: rgba(214, 28, 78, 0.08);
+
+  /* Surfaces */
+  --glass-panel: #192142;
+  --glass-card: #1d274d;
+  --glass-card-sheen: none;
+  --glass-card-subtle: #232f5c;
+  --bg-tinted: #232f5c;
+  --glass-pill: #232f5c;
+  --glass-nav: rgba(25, 33, 66, 0.86);
+
+  /* Dark Elevation */
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --specular-edge: 0 0 0 0 transparent;
+  --shadow-panel:
+    0 18px 42px -12px rgba(4, 7, 20, 0.62),
+    0 4px 12px -2px rgba(4, 7, 20, 0.38);
+  --shadow-card:
+    0 10px 26px -8px rgba(4, 7, 20, 0.52),
+    0 2px 6px -1px rgba(4, 7, 20, 0.28);
+  --shadow-float:
+    0 22px 48px -10px rgba(4, 7, 20, 0.72),
+    0 4px 0 0 rgba(28, 214, 206, 0.12);
+  --shadow-brutal:
+    0 12px 28px -6px rgba(4, 7, 20, 0.66),
+    3px 3px 0 0 rgba(28, 214, 206, 0.15);
+
+  /* Typography Ink */
+  --ink-primary: #f4f6fc;
+  --ink-secondary: #bcc4e2;
+  --ink-muted: #8490bc;
+
+  /* Brand & Semantic Accents */
+  --brand: #24e5dc;
+  --brand-hover: #4ff0e8;
+  --brand-soft: rgba(36, 229, 220, 0.14);
+  --brand-border: rgba(36, 229, 220, 0.34);
+
+  /* Meal Period Tints */
+  --morning-fg: #fedb39;
+  --morning-bg: rgba(254, 219, 57, 0.12);
+  --morning-border: rgba(254, 219, 57, 0.28);
+
+  --afternoon-fg: #24e5dc;
+  --afternoon-bg: rgba(36, 229, 220, 0.12);
+  --afternoon-border: rgba(36, 229, 220, 0.28);
+
+  --evening-fg: #ff6b93;
+  --evening-bg: rgba(242, 58, 106, 0.13);
+  --evening-border: rgba(242, 58, 106, 0.3);
+
+  /* Status Colors */
+  --success: #24e5dc;
+  --warning: #fedb39;
+  --danger: #f23a6a;
+}

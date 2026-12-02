@@ -1,48 +1,66 @@
 # Arsitektur Sistem Mealflow
 
-Dokumen ini menjelaskan arsitektur teknis, aliran data (*state flow*), mesin kalkulasi domain, penyimpanan lokal (*local-first*), dan mekanisme *offline* pada aplikasi web **Mealflow**.
+Dokumen ini menjelaskan arsitektur target untuk refactoring **Mealflow** agar pemisahan tanggung jawab (*separation of concerns*) antar modul bersih, mudah dirawat, efisien token saat dibaca AI, dan mendukung pengembangan UI **Soft Neo-Brutalism** + **Onboarding** + **Budget & Kalori**.
+
+---
 
 ## 1. Filosofi Desain & Pendekatan Teknis
 
-Mealflow dibangun sebagai aplikasi **Local-First & Zero-Backend**:
+- **Local-First & Zero-Backend**: Seluruh kalkulasi porsi, pembulatan kemasan ritel, estimasi kalori/makro, dan status kasir berjalan deterministik di peramban.
+- **Strict Separation of Concerns**:
+  - **Domain (`src/domain/`)**: Fungsi murni TypeScript tanpa ketergantungan React/DOM. Mudah diuji dan tidak bercampur dengan komponen UI.
+  - **Services (`src/services/`)**: I/O, `localStorage`, ekspor/impor JSON, dan clipboard.
+  - **Features (`src/features/`)**: Modul per fitur bisnis (*onboarding*, *dashboard*, *planner*, *calendar*, *catalog*, *nutrition*). Komponen UI, state lokal fitur, dan sub-komponennya hidup di satu folder fitur.
+  - **Shared (`src/shared/`)**: Primitif UI yang dapat dipakai ulang (*anti card-in-card*), komponen brand, hooks umum, formatter, dan design tokens.
+- **Single Source of Truth**: Perubahan di *Rencana* maupun *Kalender 31 Hari* bermuara pada state terpusat dan dihitung ulang secara reaktif menggunakan `useMemo`.
 
-- **Tanpa Ketergantungan Server**: Seluruh perhitungan porsi, pembulatan kemasan ritel, estimasi gizi, dan pencatatan status belanja dijalankan langsung di peramban pengguna.
-- **Consumption-First Input, Retail-Pack Output**: Pengguna memasukkan kebutuhan berdasarkan satuan konsumsi harian (`consumptionUnit`), sedangkan sistem mengonversinya menjadi kebutuhan kemasan utuh di pasar (`packUnit`) beserta sisa porsi (`leftoverPortions`).
-- **Sinkronisasi Dua Arah (*Bi-Directional Sync*)**: Perubahan pada frekuensi porsi bulanan maupun jadwal kalender 31 hari bermuara pada satu sumber kebenaran yang dihitung ulang secara reaktif menggunakan `useMemo`.
-- **Entry Standar Berbasis Dashboard**: Titik masuk awal aplikasi dan hasil reset workspace diarahkan ke tampilan `grocery` (**Dashboard**), sementara **Rencana** dan **Kalender** diakses melalui navigasi tab yang tersinkronisasi.
+---
 
-## 2. Lapisan Sistem (*System Layers*)
+## 2. Struktur Folder Target (`src/`)
 
-### A. Presentation Layer (`src/components/`)
+```text
+src/
+├── app/                         # Shell aplikasi, providers, dan routing tab
+│   ├── App.tsx                  # Root layout & lazy-loaded feature views
+│   ├── AppProviders.tsx         # ThemeProvider + MealflowStoreProvider
+│   └── main.tsx                 # Entry point & PWA Service Worker registration
+│
+├── domain/                      # Logika bisnis murni (pure TS, 0 React imports)
+│   ├── budget-engine.ts         # Pembulatan kemasan (Math.ceil), sisa stok, checkout cost
+│   ├── nutrition-engine.ts      # Kalkulasi kalori & makro harian + perbandingan target diet
+│   ├── pantry-suggestions.ts    # Smart Pantry Auto-Suggest (minyak & bumbu dasar)
+│   └── calendar-distributor.ts  # Distribusi porsi merata ke jadwal 31 hari
+│
+├── services/                    # Persistensi & integrasi browser I/O
+│   ├── storage-engine.ts        # Debounced localStorage + validasi schema JSON import/export
+│   └── export-service.ts        # Format daftar belanja WhatsApp/plaintext & copy clipboard
+│
+├── data/                        # Data statis bawaan
+│   ├── catalog-items.json       # Katalog bahan pokok Indonesia (harga, kemasan, makro)
+│   ├── starter-templates.ts     # Templat persona (Anak Kos, Rumah Tangga, Fitness, Diet)
+│   └── onboarding-steps.ts      # Konten narasi & langkah tur interaktif
+│
+├── features/                    # Modul UI berbasis fitur (co-located)
+│   ├── onboarding/              # Welcome modal, pemilih persona, & interactive menu tour
+│   ├── dashboard/               # Ringkasan budget + kalori harian, checklist kasir, backup
+│   ├── planner/                 # Frekuensi konsumsi bulanan & editor MealBundle
+│   ├── calendar/                # Jadwal opsional 31 hari (M1–M5) & SlotMenuPickerModal
+│   └── catalog/                 # Manajemen katalog bahan, harga, & data nutrisi
+│
+└── shared/                      # Lapisan bersama lintas fitur
+    ├── brand/                   # MealflowBrandMark (ikon Soft Neo-Brutalism + wordmark)
+    ├── components/              # Primitif UI datar (SurfaceCard, TactileButton, ConfirmDialog, dll.)
+    ├── hooks/                   # useMealflowStore, useTheme, useDebouncedValue, useOnboarding
+    ├── types/                   # Kontrak tipe TypeScript (meal.ts, nutrition.ts, ui.ts)
+    ├── utils/                   # Formatter Rupiah, angka tabular, helper aksesibilitas
+    └── styles/                  # tokens.css (Light/Dark), components.css, index.css
+```
 
-Terbagi menjadi beberapa modul berbasis tanggung jawab fitur:
+> **Catatan Migrasi**: Saat ini sebagian file masih berada di struktur lama (`src/components/`, `src/utils/`, `src/hooks/`, `src/types/`, `src/styles/`). Pada fase refactoring berikutnya, file-file tersebut dipindahkan bertahap ke struktur `domain/`, `features/`, dan `shared/` di atas agar tidak ada logika kalkulasi yang terselip di komponen UI.
 
-- **`brand/` (`MealflowBrandMark.tsx`)**: Menampilkan monogram geometris `M`, garis aliran, dan *wordmark* Mealflow yang aman digunakan berulang dengan ID gradien unik (`useId`).
-- **`layout/` (`FloatingNavbar.tsx`, `MobileBottomNav.tsx`, `FloatingGuideWidget.tsx`)**: Navigasi utama desktop dan seluler, sakelar tema terang/gelap, aksi reset workspace, serta panduan singkat kontekstual.
-- **`summary/` (`BudgetTargetCard.tsx`, `GrocerySummaryPanel.tsx`)**: Kartu target anggaran dan metrik serapan bulanan, rincian kemasan kasir, peringatan sisa stok `< 50%`, saran minyak/bumbu otomatis, penyalinan daftar belanja ke clipboard, serta akordeon estimasi gizi harian opsional.
-- **`planner/` (`MonthlyFrequencyPlanner.tsx`, `InteractiveEmptyState.tsx`, `MealBundleModal.tsx`)**: Tabel frekuensi konsumsi 31 hari dengan kontrol `+/-` dan input angka, templat awal cepat (*Pola Hemat Anak Kos* dan *Pola Dapur Harian*) dengan konfirmasi sebelum diterapkan, serta editor paket masakan yang memecah paket menjadi komponen bahan baku.
-- **`dashboard/` (`OngoingDashboardView.tsx`, `WorkspaceBackupBar.tsx`)**: Pemantauan serapan anggaran, proporsi biaya per kategori, *checklist* eksekusi kasir, serta ekspor/impor profil JSON.
-- **`calendar/` (`WeeklyCalendarGrid.tsx`, `MealSlotCard.tsx`, `SlotMenuPickerModal.tsx`)**: Jadwal opsional 31 hari terbagi dalam 5 rentang minggu (`M1` s.d. `M5`) dan tiga waktu makan (`breakfast`, `lunch`, `dinner`), mendukung penyebaran porsi otomatis, *drag-and-drop*, *Tap-to-Place*, serta pemilihan menu langsung per slot melalui `SlotMenuPickerModal`.
-- **`ui/` (`ConfirmDialog.tsx`)**: Dialog konfirmasi terpusat untuk tindakan destruktif atau berpotensi menimpa rencana, seperti reset data, penghapusan item, duplikasi pola bulanan, dan penerapan templat pola awal.
+---
 
-### B. State & Persistence Layer (`src/hooks/` & `src/services/`)
-
-- **`use-mealflow-store.ts`**: Menyimpan state utama (`activeTab`, `targetBudget`, `activeWeek`, `unscheduledPortions`, `schedule`, `checkedItemIds`, `catalogOverrides`, `customItems`, `hiddenItemIds`, `customBundles`), menggabungkan katalog bawaan dengan kustomisasi pengguna, menghasilkan `budgetSummary`, dan mengembalikan `activeTab` ke `'grocery'` saat reset.
-- **`storage-engine.ts`**: Mengelola pembacaan dan penyimpanan terdebounce ke `localStorage` (`mealflow.workspace.v3`), *flush* saat `beforeunload`, serta validasi ekspor dan impor snapshot JSON.
-- **`use-theme.ts` & `use-debounced-value.ts`**: Mengatur tema terang/gelap dan *debounce* input pencarian katalog.
-
-### C. Core Domain Engine (`src/utils/` & `src/types/`)
-
-- **`types/meal.ts`**: Mendefinisikan tipe inti seperti `CatalogItem`, `MealBundle`, `MonthlySchedule`, `GroceryLineItem`, `NutritionMacro`, dan `BudgetSummary`.
-- **`budget-engine.ts`**:
-  - Mengagregasi porsi dari jadwal kalender 31 hari (`scheduledPortions`) dan frekuensi bulanan langsung (`unscheduledPortions`), termasuk ekspansi komponen `MealBundle`.
-  - Menghitung `unitConsumptionPrice`, `consumedCost`, `packsToBuy` (`Math.ceil(usedPortions / safeYield)`), `retailCheckoutCost`, `leftoverPortions`, `utilizationPercent`, dan penanda `isLowUtilization` (`safeYield > 1 && utilizationPercent < 50`).
-  - Menghasilkan saran kebutuhan minyak goreng dan bumbu dasar (`buildSmartPantrySuggestions`) berdasarkan jumlah sesi masak (`requiresCooking`) apabila item kategori `pantry-seasoning` belum dipilih secara eksplisit.
-  - Menyediakan `distributePortionsToSchedule` untuk menyebarkan porsi yang belum terjadwal secara merata ke kalender 31 hari.
-- **`export-and-nutrition.ts`**: Menghitung rata-rata nutrisi harian (`calculateDailyNutritionAverage`) dan memformat teks daftar belanja (`formatShoppingListPlainText`).
-- **`format.ts`**: Memformat nilai angka menjadi format mata uang Rupiah (`formatRupiah` dan `formatCompactRupiah`).
-
-## 3. Alur Data Utama (*Data Flow*)
+## 3. Alur Data (*Data Flow*)
 
 ```text
 catalog-items.json + customItems + catalogOverrides
@@ -56,15 +74,18 @@ unscheduledPortions             schedule (Days 1..31)
         │                               │
         └───────────────┬───────────────┘
                         ▼
-             calculateBudgetSummary()
+     domain/budget-engine + domain/nutrition-engine
                         │
         ┌───────────────┼───────────────┐
         ▼               ▼               ▼
-BudgetTargetCard  GrocerySummary  OngoingDashboard
+    Dashboard        Planner         Calendar
+ (Budget+Kalori)  (Frekuensi/Paket) (Opsional 31H)
 ```
 
-## 4. Persistensi Lokal & PWA Offline
+---
 
-- **Penyimpanan Lokal**: Perubahan state dijadwalkan untuk disimpan ke `localStorage` setelah jeda singkat (`250ms`) guna menjaga responsivitas UI saat pengguna menekan tombol `+/-` berulang kali.
-- **Cadangan Portabel**: Pengguna dapat mengunduh snapshot JSON melalui `exportProfileJson()` dan memulihkannya kembali melalui `importProfileJson()`.
-- **Dukungan Offline**: Pada mode produksi (`import.meta.env.PROD`), `src/main.tsx` mendaftarkan `public/sw.js` bersama `public/manifest.webmanifest` untuk melakukan *cache* aset aplikasi dan fallback navigasi secara lokal.
+## 4. Persistensi Lokal & Mode Offline
+
+- **Storage**: `localStorage` (`mealflow.workspace.v3`) dengan *debounce* `250ms` dan *flush* otomatis saat `beforeunload`.
+- **Onboarding State**: Flag `mealflow.onboarding.completed` disimpan terpisah agar pengguna baru langsung mendapat tur interaktif, namun tetap bisa memanggil ulang tur dari tombol *Panduan* di navbar.
+- **PWA**: Build produksi mendaftarkan `public/sw.js` dan `public/manifest.webmanifest` untuk dukungan *offline* penuh.

@@ -2,32 +2,45 @@
 
 ## Gambaran Proyek
 
-Mealflow adalah aplikasi web _local-first_ untuk perencanaan anggaran belanja bahan pokok bulanan, pembulatan kemasan ritel, paket masakan, dan jadwal makan 31 hari opsional bagi anak kos dan rumah tangga di Indonesia.
+**Mealflow** adalah aplikasi web _local-first_ untuk perencanaan anggaran belanja bahan pokok bulanan, pembulatan kemasan ritel, paket masakan, estimasi kalori/makronutrisi harian, dan jadwal makan 31 hari opsional bagi anak kos, ibu rumah tangga, olahragawan, maupun pengguna program diet di Indonesia.
 
 ## Stack & Konvensi Teknis
 
 - **Framework & Bahasa**: React 19, TypeScript (`verbatimModuleSyntax`), Vite.
-- **Styling**: Tailwind CSS v4 (gunakan sintaks kanonis v4 seperti `outline-hidden`, `ring-3`, `shadow-xs`, `shrink-0`, `size-*`, dan variabel CSS `--*`).
+- **Styling**: Tailwind CSS v4 (`outline-hidden`, `ring-3`, `shadow-xs`, `shrink-0`, `size-*`) + CSS Custom Properties (`--*`) untuk **Double Mode (Light & Dark)**.
 - **Ikon**: `lucide-react`.
-- **Bahasa UI**: Bahasa Indonesia yang jelas, ringkas, dan natural, dengan format mata uang `Rp` (`Intl.NumberFormat('id-ID')`).
+- **Bahasa UI**: Bahasa Indonesia yang jelas, hangat, bernarasi (*storytelling*), dengan format mata uang `Rp` (`Intl.NumberFormat('id-ID')`).
+
+## Panduan Desain (Soft Neo-Brutalism & Anti-Slop)
+
+1. **Palet Warna Resmi**: `#293462` (Deep Navy), `#1CD6CE` (Electric Teal), `#FEDB39` (Sunburst Yellow), `#D61C4E` (Crimson Berry). Rincian token Light & Dark Mode ada di `docs/DESIGN.md`.
+2. **Soft & Rounded**: Gunakan sudut membulat (`16px`–`24px` untuk permukaan, pill untuk tombol/lencana), *soft floating shadow* / *soft-brutal shadow*, dan hindari border kaku berlebihan.
+3. **Anti Card-in-Card**: DILARANG menumpuk kartu di dalam kartu. Pisahkan sub-bagian di dalam satu `.surface-card` dengan whitespace, tipografi, garis pemisah tipis, atau *tinted row*.
+4. **Onboarding Jelas**: Pengguna baru wajib mendapat panduan awal yang menjelaskan tujuan aplikasi, fungsi setiap menu (**Dashboard**, **Rencana**, **Kalender**, **Katalog**), dan alur penggunaan tanpa menebak-nebak.
 
 ## Aturan Domain Utama
 
 1. **Unit Inversion**: Input berorientasi satuan konsumsi harian (`consumptionUnit`), sedangkan output belanja berorientasi pembulatan kemasan ritel utuh (`Math.ceil(usedPortions / portionsPerPack)`) beserta sisa porsi (`leftoverPortions`) dan peringatan utilisasi `< 50%`.
-2. **Hierarki Nilai & Tab Awal**: Prioritaskan perencana bulanan dan kontrol kemasan/kasir sebelum jadwal kalender 31 hari. Jaga tab default awal dan hasil reset tetap pada `grocery` (**Dashboard**) dan jangan memaksa pengguna mengisi 31 hari kalender hanya untuk melihat anggaran belanja.
-3. **Kalkulasi Deterministik & Guardrail Konfirmasi**: Seluruh perhitungan anggaran, kemasan, dan rata-rata gizi harus berada di kode (`src/utils/`), dan tindakan yang berpotensi menimpa rencana/state (seperti menerapkan templat pola awal, menerapkan pola ke 31 hari, atau reset workspace) harus melewati `ConfirmDialog`.
-4. **Aksesibilitas & Sentuhan**: Pertahankan target sentuh minimal `44px` pada kontrol interaktif utama, fokus keyboard (`focus-visible`), dan dukungan `tabular-nums` pada angka finansial/kuantitas.
+2. **Dual-Focus (Budget + Kalori)**: Perubahan porsi harus selalu memperbarui estimasi belanja kasir sekaligus estimasi kalori & makronutrisi harian secara deterministik.
+3. **Hierarki Nilai & Tab Awal**: Prioritaskan **Dashboard** (`grocery`) sebagai tab awal dan hasil reset; jangan memaksa pengguna mengisi kalender 31 hari hanya untuk melihat anggaran & kalori.
+4. **Guardrail Konfirmasi**: Tindakan yang menimpa state (menerapkan templat awal, menyebar pola ke 31 hari, reset workspace) wajib melewati `ConfirmDialog`.
+5. **Aksesibilitas & Sentuhan**: Target sentuh minimal `44px`, fokus keyboard (`focus-visible`), dan `tabular-nums` pada angka finansial/kuantitas.
 
-## Struktur Folder Penting
+## Efisiensi Token & Manajemen Codebase (Untuk AI Agent)
 
-- `src/types/meal.ts` — Kontrak tipe data utama (`CatalogItem`, `MealBundle`, `MonthlySchedule`, `GroceryLineItem`, `BudgetSummary`).
-- `src/utils/budget-engine.ts` — Mesin kalkulasi belanja, kemasan ritel, saran minyak/bumbu otomatis, dan distribusi kalender.
-- `src/hooks/use-mealflow-store.ts` — State manajemen terpusat dan sinkronisasi dua arah.
-- `src/services/storage-engine.ts` — Persistensi `localStorage` serta ekspor/impor JSON.
-- `src/data/catalog-items.json` — Katalog bahan pokok bawaan.
-- `src/components/` — Komponen UI terpisah per fitur (`brand`, `catalog`, `planner`, `dashboard`, `calendar`, `summary`, `layout`, `ui`).
+- **Gunakan `codebase-memory` terlebih dahulu** (`get_file_outline`, `search_graph`, `get_code_snippet`, `search_code`) sebelum membaca file utuh dengan `read_file`.
+- Baca hanya rentang baris (`StartLine`–`EndLine`) yang relevan.
+- Jaga pemisahan peran file sesuai `docs/ARCHITECTURE.md`: logika bisnis murni di `src/domain/`, I/O di `src/services/`, UI per fitur di `src/features/`, dan primitif bersama di `src/shared/`.
+
+## Dokumen Referensi
+
+- `docs/PRD.md` — Kebutuhan produk & persona pengguna.
+- `docs/DESIGN.md` — Sistem desain Soft Neo-Brutalism, palet, tipografi, & onboarding.
+- `docs/ARCHITECTURE.md` — Pemisahan layer & struktur folder target.
+- `docs/ROADMAP.md` — Peta jalan & log progres pengembangan.
 
 ## Perintah Verifikasi
 
 - Cek tipe: `npx tsc --noEmit`
+- Lint: `npm run lint`
 - Build produksi: `npm run build`

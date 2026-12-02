@@ -1,47 +1,84 @@
-# Roadmap Pengembangan Mealflow
+# Roadmap & Log Progres Mealflow
 
-Dokumen ini merangkum tahapan pengembangan **Mealflow** dari fondasi mesin kalkulasi hingga fitur ekspor, dukungan *offline*, dan *checklist* verifikasi rilis.
+Dokumen ini menggabungkan **peta jalan pengembangan (*Roadmap*)** dan **catatan progres aktif (*Progress Log*)** Mealflow.
+
+---
 
 ## Ringkasan Fase Pengembangan
 
 | Fase | Fokus Utama | Status | Catatan Implementasi |
 | :--- | :--- | :--- | :--- |
 | **Fase 1: Core Engine & Skema** | *Unit inversion*, pembulatan kemasan ritel, *Smart Pantry Auto-Suggest*, dan skema `CatalogItem` + `macros` | Selesai | Diimplementasikan pada `src/types/meal.ts` dan `src/utils/budget-engine.ts` |
-| **Fase 2: Hybrid Dual-Mode UI** | *Interactive Empty State*, *Perencana Frekuensi Bulanan*, *Dashboard & Kasir*, *Kalender 31 Hari*, *Editor Paket Masakan*, dan backup JSON | Selesai | Diimplementasikan pada `src/components/planner/`, `src/components/dashboard/`, `src/components/calendar/SlotMenuPickerModal.tsx`, dan `src/services/storage-engine.ts` |
-| **Fase 3: Kurasi Data, Mobile & PWA** | Kurasi 15 bahan pokok Indonesia, penyesuaian tata letak layar sempit (`375px`), serta *Manifest* & *Service Worker* | Selesai | Diimplementasikan pada `src/data/catalog-items.json`, `src/App.tsx`, `public/manifest.webmanifest`, dan `public/sw.js` |
-| **Fase 4: Ekspor & Nutrisi Harian** | Salin daftar belanja siap pakai ke WhatsApp/catatan dan lapisan estimasi gizi harian opsional | Selesai | Diimplementasikan pada `src/utils/export-and-nutrition.ts` dan `src/components/summary/GrocerySummaryPanel.tsx` |
-| **Fase 5: Pengujian & Penyempurnaan Lanjutan** | Pengujian alur kalender/modal konfirmasi, validasi tab awal Dashboard, pengujian *end-to-end*, dan optimasi performa | Berjalan | Fokus pada validasi pengguna nyata dan stabilitas rilis |
+| **Fase 2: Hybrid Dual-Mode UI** | *Interactive Empty State*, Perencana Bulanan, Dashboard & Kasir, Kalender 31 Hari, Paket Masakan, backup JSON | Selesai | Diimplementasikan pada `planner/`, `dashboard/`, `calendar/`, `storage-engine.ts` |
+| **Fase 3: Kurasi Data, Mobile & PWA** | Kurasi 15 bahan pokok Indonesia, responsivitas `375px`, serta *Manifest* & *Service Worker* | Selesai | `src/data/catalog-items.json`, `public/manifest.webmanifest`, `public/sw.js` |
+| **Fase 4: Ekspor & Nutrisi Harian** | Salin daftar belanja WhatsApp/catatan dan lapisan estimasi gizi harian opsional | Selesai | `src/utils/export-and-nutrition.ts`, `GrocerySummaryPanel.tsx` |
+| **Fase 5: UI Soft Neo-Brutalism, Onboarding & Refactor Arsitektur** | Redesign UI anti-slop (Color Hunt `#293462`, `#1CD6CE`, `#FEDB39`, `#D61C4E`), Light/Dark mode, logo baru, onboarding interaktif, target kalori diet/fitness, serta pembersihan struktur folder | **Berjalan** | Dokumen PRD, DESIGN, ARCHITECTURE, AGENTS, CHANGELOG, CONTRIBUTING diselaraskan; eksekusi refactor bertahap |
 
-## Detail Tahapan
+---
 
-### Fase 1 — Core Engine & Skema
-- Menetapkan tipe data domain (`CatalogItem`, `MealBundle`, `MonthlySchedule`, `GroceryLineItem`, `BudgetSummary`).
-- Menghitung pembulatan kemasan utuh (`Math.ceil`), nilai sisa stok, dan peringatan utilisasi kemasan di bawah `50%`.
-- Menambahkan saran otomatis minyak goreng dan bumbu dasar berdasarkan intensitas sesi masak bahan segar.
+## Detail Fase 5 (Aktif)
 
-### Fase 2 — Hybrid Dual-Mode UI
-- Memprioritaskan pengisian frekuensi bulanan dan kontrol belanja sebelum jadwal kalender 31 hari.
-- Menyediakan templat awal cepat untuk anak kos dan rumah tangga dengan konfirmasi `ConfirmDialog` sebelum diterapkan, serta modal pembuatan/pengeditan paket masakan.
-- Menghubungkan pemilih menu per slot kalender (`SlotMenuPickerModal`), *checklist* belanja kasir, dan ekspor/impor profil JSON ke state aplikasi.
+### 5A. Fondasi Dokumentasi & Skill (Selesai)
+- [x] Menyusun `docs/PRD.md` mencakup persona Anak Kos, Ibu Rumah Tangga, Olahragawan, dan Program Diet.
+- [x] Memperbarui `docs/DESIGN.md` ke **Soft Neo-Brutalism** (rounded, soft blur/floating shadow, anti card-in-card, palet `#293462` / `#1CD6CE` / `#FEDB39` / `#D61C4E`, Light & Dark mode, narasi hidup).
+- [x] Memperbarui `docs/ARCHITECTURE.md` untuk pemisahan peran bersih (`domain/`, `services/`, `features/`, `shared/`).
+- [x] Menggabungkan roadmap & progres ke `docs/ROADMAP.md`, serta membuat `CHANGELOG.md` dan `CONTRIBUTING.md`.
 
-### Fase 3 — Kurasi Data, Mobile & PWA
-- Menyelaraskan `src/data/catalog-items.json` dengan kategori v2 (`staple-carb`, `animal-protein`, `plant-protein-veg`, `pantry-seasoning`, `home-brew`) dan ID yang dipakai oleh templat awal serta paket masakan.
-- Menyesuaikan label tab agar tetap ringkas pada lebar layar `375px` dan memberi ruang bawah yang cukup untuk navigasi seluler.
-- Menambahkan `public/manifest.webmanifest` dan `public/sw.js` dengan registrasi *Service Worker* pada build produksi.
+### 5B. Refactoring Arsitektur & Pemisahan Peran (Selesai)
+- [x] Memisahkan mesin kalkulasi murni ke `src/domain/` (`budget-engine`, `nutrition-engine`, `pantry-suggestions`, `calendar-distributor`).
+- [x] Merapikan modul fitur ke `src/features/` (`dashboard/`, `planner/`, `calendar/`, `catalog/`, `layout/`) dan primitif bersama ke `src/shared/` (`types/`, `utils/`, `hooks/`, `styles/`, `brand/`, `components/`), serta menghapus duplikasi `utils/currency.ts`.
+- [x] Memperketat validasi skema impor JSON pada `src/services/storage-engine.ts` (*prototype-pollution* & *type guard*).
+- [x] Memastikan tidak ada komponen yang menumpuk kartu di dalam kartu (*anti card-in-card*) — diselaraskan pada permukaan `.mf-glass-panel` / `.mf-glass-card` dan `BudgetTargetCard`.
 
-### Fase 4 — Ekspor & Nutrisi Harian
-- Menambahkan fungsi penyalinan daftar belanja terformat teks ke clipboard dari panel ringkasan dan tampilan dashboard kasir.
-- Menambahkan panel estimasi rata-rata gizi harian (energi, protein, karbohidrat, lemak) yang dapat dibuka secara opsional tanpa mengganggu fokus anggaran utama.
+### 5C. Redesign UI, Brand Logo & Interactive Onboarding (Selesai)
+- [x] Mengimplementasikan token warna Soft Neo-Brutalism Light & Dark Mode di `tokens.css`, `index.css`, & `components.css` (palet `#293462`, `#1CD6CE`, `#FEDB39`, `#D61C4E`, font `Space Grotesk` + `Plus Jakarta Sans`, tekstur *dot-grid* halus).
+- [x] Mendesain ulang `MealflowBrandMark` + `favicon.svg` agar selaras dengan tema & palet baru.
+- [x] Membangun fitur **Interactive Onboarding** (`OnboardingModal.tsx` + `starter-templates.ts`) dengan 4 pilihan persona (*Anak Kos Hemat*, *Dapur Rumah Tangga*, *Olahragawan / Tinggi Protein*, *Program Diet Seimbang*), pengenalan 4 menu utama, dan alur 3 langkah.
+- [x] Mengintegrasikan ringkasan rata-rata kalori & makro harian langsung di `BudgetTargetCard` berdampingan dengan target anggaran belanja.
 
-### Fase 5 — Pengujian & Penyempurnaan Lanjutan
-- Memverifikasi klik slot kalender `Pagi`/`Siang`/`Malam`, sinkronisasi tab awal ke `Dashboard`, dan dialog konfirmasi penerapan pola awal di peramban seluler maupun desktop.
-- Melakukan pengujian alur penuh termasuk mode luring (*offline*) setelah build produksi dan meninjau masukan pengguna nyata.
+---
+
+## Log Progres (*Progress Log*)
+
+### 2026-12-02 — Evaluasi Performa, Code Splitting & UX Human Taste
+- **Selesai**:
+  - **Code Splitting (`React.lazy` + `Suspense`)**: Memecah `MonthlyFrequencyPlanner`, `WeeklyCalendarGrid`, `SlotMenuPickerModal`, dan `OnboardingModal` ke chunk terpisah di `src/app/App.tsx`. Ukuran bundle JS awal turun dari `358.03 kB` (`102.10 kB` gzip) menjadi `315.44 kB` (`93.59 kB` gzip).
+  - **Optimasi Re-Render**: Menambahkan `useMemo` untuk `checkedSet` di `OngoingDashboardView.tsx` dan `GrocerySummaryPanel.tsx`.
+  - **UX & Human Taste Polish**: Memperbaiki nada bahasa *empty state* dan header di `OngoingDashboardView.tsx` menjadi lebih hangat, bernarasi, serta menambahkan tombol langsung **Pilih Pola Cepat** berdampingan dengan **Isi Perencana Bulanan** tanpa border putus-putus kaku.
+  - Verifikasi terkumpul (`npx tsc --noEmit`, `npm run lint`, `npm run build`) lulus 0 error dalam `2.13s`.
+
+### 2026-12-02 — Fase 5C: UI Soft Neo-Brutalism, Logo Baru, Onboarding & Dual-Focus
+- **Selesai**:
+  - Mengimplementasikan token warna **Soft Neo-Brutalism** (`#293462`, `#1CD6CE`, `#FEDB39`, `#D61C4E`) untuk Light & Dark Mode di `src/shared/styles/tokens.css`, `components.css`, dan `index.css` beserta font `Space Grotesk` + `Plus Jakarta Sans` dan tekstur *dot-grid* halus.
+  - Mendesain ulang `MealflowBrandMark.tsx` dan `public/favicon.svg`.
+  - Membangun `OnboardingModal.tsx` & `src/data/starter-templates.ts` untuk 4 persona (*Anak Kos*, *Rumah Tangga*, *Olahragawan*, *Program Diet*), lengkap dengan tombol **Panduan** di `FloatingNavbar.tsx`.
+  - Menghilangkan *card-in-card* pada `BudgetTargetCard.tsx` dan menampilkan rata-rata kalori + makronutrisi harian berdampingan dengan anggaran belanja.
+  - Verifikasi terkumpul (`npx tsc --noEmit`, `npm run lint`, `npm run build`) lulus 0 error.
+
+### 2026-12-02 — Fase 5B: Refactor Struktur Folder & Pemisahan Peran
+- **Selesai**:
+  - Memisahkan pure domain logic ke `src/domain/` (`budget-engine.ts`, `nutrition-engine.ts`, `pantry-suggestions.ts`, `calendar-distributor.ts`).
+  - Memisahkan `export-service.ts` ke `src/services/` dan menambah validasi skema/keamanan impor JSON pada `storage-engine.ts`.
+  - Merapikan `src/shared/` (`types`, `utils`, `hooks`, `styles`, `brand`, `components`), `src/features/` (`dashboard`, `planner`, `calendar`, `catalog`, `layout`), dan `src/app/App.tsx`, serta menghapus duplikasi `utils/currency.ts`.
+  - Verifikasi terkumpul (`npx tsc --noEmit`, `npm run lint`, `npm run build`) lulus 0 error.
+- **Langkah Selanjutnya**:
+  - Fase 5C: Implementasi UI **Soft Neo-Brutalism** (palet `#293462`, `#1CD6CE`, `#FEDB39`, `#D61C4E`, Light & Dark Mode, anti *card-in-card*), redesain `MealflowBrandMark`, **Interactive Onboarding**, dan ringkasan target kalori diet/olahragawan.
+
+### 2026-12-02 — Penyelarasan Visi Desain, PRD & Fondasi Refactor
+- **Selesai**:
+  - Memasang skill pendukung (`impeccable` untuk anti-AI-slop UI design & `vercel-react-best-practices` untuk performa/arsitektur React).
+  - Menulis ulang `docs/DESIGN.md` dengan sistem **Soft Neo-Brutalism** (rounded, floating, soft shadow, anti card-in-card, Light & Dark Mode, palet Color Hunt `#293462` / `#1CD6CE` / `#FEDB39` / `#D61C4E`).
+  - Membuat `docs/PRD.md`, memperbarui `docs/ARCHITECTURE.md` dan `AGENTS.md`, menggabungkan progres ke `docs/ROADMAP.md`, serta menyiapkan `CHANGELOG.md` dan `CONTRIBUTING.md`.
+- **Langkah Selanjutnya**:
+  - Mulai Fase 5B (pembersihan struktur folder & pemisahan `domain/` vs `features/` vs `shared/`) lalu Fase 5C (implementasi tema, logo, dan onboarding).
+
+---
 
 ## Checklist Verifikasi Sebelum Rilis
 
-- [ ] **Kompilasi & Build Bersih**: Menjalankan `npx tsc --noEmit` dan `npm run build` tanpa error maupun peringatan kritis.
-- [ ] **Konsistensi ID Katalog**: Memastikan seluruh `itemId` pada templat awal dan paket masakan cocok dengan entri di `src/data/catalog-items.json`.
-- [ ] **Alur Frekuensi & Pembulatan Kemasan**: Mengubah porsi bahan di *Perencana Bulanan* dan memverifikasi perubahan jumlah kemasan, biaya kasir, serta status sisa stok di *Daftar Belanja*.
-- [ ] **Distribusi ke Kalender 31 Hari & Slot Picker**: Menekan tombol penyebaran porsi ke kalender dan menguji klik slot `Pagi`/`Siang`/`Malam` (`SlotMenuPickerModal`) tanpa menggandakan total porsi.
-- [ ] **Persistensi, Tab Awal & Cadangan JSON**: Memastikan tab awal/reset membuka `Dashboard` secara sinkron, mencadangkan profil ke JSON, melakukan reset/perubahan data, lalu memulihkan kembali file JSON tersebut.
-- [ ] **Mode Offline & Responsivitas (`375px`)**: Menguji tampilan pada lebar `375px`, tema terang/gelap, serta membuka aplikasi dalam kondisi *offline* melalui `npm run preview`.
+- [ ] **Kompilasi & Build Bersih**: `npx tsc --noEmit`, `npm run lint`, dan `npm run build` lulus tanpa error.
+- [ ] **Onboarding & Pemahaman Pengguna**: Pengguna baru langsung melihat tur onboarding dan memahami fungsi **Dashboard**, **Rencana**, **Kalender**, dan **Katalog** tanpa menebak.
+- [ ] **Konsistensi ID Katalog**: Seluruh `itemId` pada templat awal dan paket masakan cocok dengan `src/data/catalog-items.json`.
+- [ ] **Alur Budget & Kalori**: Perubahan porsi di *Rencana* atau *Kalender* memperbarui pembulatan kemasan, biaya kasir, dan rata-rata kalori/makro harian secara sinkron.
+- [ ] **Audit Anti-Slop & Double Mode**: Tidak ada *card-in-card*, Light & Dark mode terbaca kontras (WCAG AA+), dan responsif di layar `375px` maupun desktop.
+- [ ] **Mode Offline & Cadangan JSON**: Ekspor/impor JSON berjalan normal dan aplikasi dapat dibuka secara *offline* melalui `npm run preview`.

@@ -1,19 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <defs>
-    <linearGradient id="mf-mark-bg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0f766e" />
-      <stop offset="100%" stop-color="#0284c7" />
-    </linearGradient>
-    <linearGradient id="mf-mark-wave" x1="7.5" y1="26" x2="24.5" y2="26" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6ee7b7" />
-      <stop offset="100%" stop-color="#fde68a" />
-    </linearGradient>
-  </defs>
-
-  <rect width="32" height="32" rx="9" fill="url(#mf-mark-bg)" />
-  <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" stroke="#ffffff" stroke-opacity="0.35" />
-
-  <path d="M7.5 22.5V9.5L16 16.2L24.5 9.5V22.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M7.5 26.2C10.5 24.4 13.5 24.4 16 26.2C18.5 28 21.5 28 24.5 26.2" stroke="url(#mf-mark-wave)" stroke-width="2.4" stroke-linecap="round" />
-  <circle cx="16" cy="8.5" r="2.2" fill="#fde68a" />
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="18" fill="#293462" />
+  <path
+    d="M14 27C14 41 22 49 32 49C42 49 50 41 50 27"
+    stroke="#FFFFFF"
+    stroke-width="5.2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M17 31C22 25 27 25 32 31C37 37 42 37 47 31"
+    stroke="#1CD6CE"
+    stroke-width="4.8"
+    stroke-linecap="round"
+  />
+  <circle cx="32" cy="17" r="5" fill="#FEDB39" />
+  <circle cx="45.5" cy="18.5" r="3" fill="#D61C4E" />
 </svg>
