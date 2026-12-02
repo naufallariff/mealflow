@@ -5,7 +5,7 @@ import type {
   MealBundle,
   MonthlySchedule,
   UnscheduledPortionMap,
-} from '../types/meal';
+} from '../shared/types/meal';
 
 export type ActiveWorkspaceTab = 'planner' | 'grocery' | 'calendar';
 
@@ -32,12 +32,22 @@ function isValidTab(value: unknown): value is ActiveWorkspaceTab {
   return value === 'planner' || value === 'grocery' || value === 'calendar';
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    !Object.prototype.hasOwnProperty.call(value, '__proto__') &&
+    !Object.prototype.hasOwnProperty.call(value, 'constructor')
+  );
+}
+
 export function loadWorkspaceState(): Partial<MealflowPersistedState> | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<MealflowPersistedState>;
-    if (!parsed || typeof parsed !== 'object') return null;
+    if (!isPlainRecord(parsed)) return null;
 
     return {
       ...parsed,
@@ -99,13 +109,39 @@ export function parseWorkspacePayload(
 ): Partial<MealflowPersistedState> | null {
   try {
     const parsed = JSON.parse(rawJson) as Partial<MealflowPersistedState>;
-    if (!parsed || typeof parsed !== 'object') return null;
+    if (!isPlainRecord(parsed)) return null;
+
     if (
       parsed.targetBudget !== undefined &&
-      typeof parsed.targetBudget !== 'number'
+      (typeof parsed.targetBudget !== 'number' || !Number.isFinite(parsed.targetBudget))
     ) {
       return null;
     }
+    if (
+      parsed.checkedItemIds !== undefined &&
+      !Array.isArray(parsed.checkedItemIds)
+    ) {
+      return null;
+    }
+    if (
+      parsed.customItems !== undefined &&
+      !Array.isArray(parsed.customItems)
+    ) {
+      return null;
+    }
+    if (
+      parsed.hiddenItemIds !== undefined &&
+      !Array.isArray(parsed.hiddenItemIds)
+    ) {
+      return null;
+    }
+    if (
+      parsed.customBundles !== undefined &&
+      !Array.isArray(parsed.customBundles)
+    ) {
+      return null;
+    }
+
     return {
       ...parsed,
       activeTab: isValidTab(parsed.activeTab) ? parsed.activeTab : 'grocery',

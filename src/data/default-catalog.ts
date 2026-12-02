@@ -1,7 +1,7 @@
 // src/data/default-catalog.ts
 
 import rawCatalog from './catalog-items.json';
-import type { CatalogCategory, CatalogItem, MealBundle } from '../types/meal';
+import type { CatalogCategory, CatalogItem, MealBundle } from '../shared/types/meal';
 
 export interface CategoryMeta {
     readonly label: string;
